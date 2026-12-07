@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trouve ton parfum · Bulle d'Éclats</title>
+<meta name="theme-color" content="#8E2C48">
+<meta name="description" content="Trouvez votre parfum Olfazeta selon vos notes préférées.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rose:#E8B4B8; --champ:#F3E5D0; --bord:#8E2C48; --or:#B76E79; --blanc:#FDF9F6;
+  --ink:#4A2A33; --muted:#8a6b72; --line:#ecd9d3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:var(--blanc);
+  background-image:radial-gradient(circle at 10% 0%,#f8e3e3 0,transparent 40%),radial-gradient(circle at 100% 30%,#f6ead9 0,transparent 45%);
+  min-height:100vh;font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:20px 18px 60px}
+header{text-align:center;padding:10px 0 6px}
+.logo{font-family:"Great Vibes",cursive;font-size:44px;color:var(--bord);line-height:1}
+.logo-sub{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--or);margin-top:4px}
+h1,h2,h3{font-family:"Playfair Display",serif;font-weight:600;color:var(--bord);margin:0}
+h1{font-size:28px;line-height:1.2}
+h2{font-size:22px;line-height:1.25}
+h3{font-size:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 20px;box-shadow:0 10px 30px -18px rgba(142,44,72,.35);margin-top:16px}
+.hero{text-align:center}
+.hero p{color:var(--muted);margin:12px 0 0}
+.pill{display:inline-block;background:var(--champ);color:var(--bord);font-size:12px;border-radius:999px;padding:4px 12px;margin:3px}
+.btn{appearance:none;border:0;border-radius:999px;padding:14px 22px;font:500 15px Poppins,sans-serif;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-main{background:var(--bord);color:#fff}
+.btn-main:hover{background:#7a2440}
+.btn-soft{background:var(--champ);color:var(--bord)}
+.btn-ghost{background:transparent;color:var(--muted);padding:10px 14px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.progress{height:6px;background:var(--champ);border-radius:9px;overflow:hidden;margin-top:14px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--or));width:0;transition:width .3s}
+.step-meta{font-size:12px;color:var(--or);letter-spacing:.12em;text-transform:uppercase;margin-top:10px}
+.qhelp{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:13px 14px;text-align:left;cursor:pointer;font:400 14.5px Poppins,sans-serif;color:var(--ink);display:flex;gap:12px;align-items:center;transition:.15s}
+.opt:hover{border-color:var(--rose)}
+.opt.on{border-color:var(--bord);background:#fbf1f2}
+.opt small{display:block;color:var(--muted);font-size:12.5px}
+.dot{width:30px;height:30px;border-radius:50%;flex:0 0 30px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.tip{background:var(--champ);border-radius:14px;padding:12px 14px;font-size:13px;margin-top:14px;color:#6b4a3d}
+.tip b{color:var(--bord)}
+/* selfie */
+.drop{border:2px dashed var(--rose);border-radius:18px;padding:22px;text-align:center;cursor:pointer;background:#fffafa;margin-top:16px}
+.drop input{display:none}
+.photo-box{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;touch-action:manipulation}
+.photo-box canvas{width:100%;display:block;cursor:crosshair}
+.marker{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--bord);pointer-events:none}
+.result-skin{display:flex;gap:14px;align-items:center;margin-top:14px;background:#fbf1f2;border-radius:14px;padding:12px}
+.result-skin .dot{width:46px;height:46px;flex-basis:46px}
+.privacy{font-size:12px;color:var(--muted);margin-top:10px}
+/* results */
+.profile{display:flex;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.section-title{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
+.section-title .num{width:28px;height:28px;border-radius:50%;background:var(--bord);color:#fff;font:600 13px Poppins;display:grid;place-items:center;flex:0 0 28px}
+.prod{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border-bottom:0}
+.sw{width:52px;height:52px;border-radius:14px;flex:0 0 52px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.prod .name{font-weight:600;font-size:14.5px}
+.prod .shade{color:var(--bord);font-weight:500}
+.prod .ref{font-size:11.5px;color:var(--or);letter-spacing:.06em}
+.prod .why{font-size:13px;color:var(--muted);margin-top:3px}
+.prod .alt{font-size:12.5px;margin-top:4px;color:#6b4a3d}
+.gestes{background:var(--champ);border-radius:18px;padding:16px 18px;margin-top:22px}
+.gestes ol{margin:8px 0 0;padding-left:18px;font-size:13.5px}
+.cta{text-align:center;background:linear-gradient(135deg,#8E2C48,#B76E79);color:#fff;border-radius:22px;padding:24px 20px;margin-top:22px}
+.cta h2{color:#fff}
+.cta p{opacity:.9;font-size:14px}
+.cta .btn{background:#fff;color:var(--bord);margin:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+footer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:28px}
+.hidden{display:none!important}
+@media (max-width:420px){.opts.two{grid-template-columns:1fr}}
+
+.drop{position:relative;display:block}
+.drop input{display:block!important;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.ph{width:78px;height:78px;border-radius:14px;flex:0 0 78px;background:#fff center/contain no-repeat;box-shadow:0 0 0 1px var(--line)}
+.price{font-weight:600;color:var(--bord);font-size:14px;margin-top:2px}
+.total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--champ);color:var(--bord);font-weight:500}
+.total b{font-size:19px;font-family:'Playfair Display',serif}
+.mailbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:22px}
+.mailbox .btn{width:100%;margin-top:10px}
+.field{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
+.field input,.field textarea{width:100%;margin-top:5px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:400 15px Poppins,sans-serif;color:var(--ink);background:#fff}
+.field textarea{min-height:76px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--bord)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.45}
+.check input{margin-top:3px;flex:0 0 auto;width:18px;height:18px;accent-color:var(--bord)}
+.rgpd{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+.err{color:#b3261e;font-size:13px;margin-top:8px;min-height:1em}
+.okbox{text-align:center;padding:10px 0}
+.okbox .big{font-size:40px}
+details.legal{margin-top:10px;font-size:11.5px;color:var(--muted)}
+details.legal summary{cursor:pointer;color:var(--bord)}
+.send{border:2px solid var(--bord)}
+.linkbox{word-break:break-all;background:var(--champ);border-radius:12px;padding:12px;font-size:13px;margin-top:12px}
+#qr{display:flex;justify-content:center;margin-top:14px}
+#qr img,#qr canvas{border:10px solid #fff;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.steps{padding-left:18px;font-size:13.5px}
+.steps li{margin-bottom:6px}
+
+.notesq{margin-top:14px}
+.nsearch{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:999px;font:400 15px Poppins,sans-serif;color:var(--ink);background:#fff;margin-bottom:6px}
+.nsearch:focus{outline:none;border-color:var(--bord)}
+.ncat{font:600 12px Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--or);margin:16px 0 8px}
+.ngrid{display:flex;flex-wrap:wrap;gap:8px}
+.nchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;font:400 14px Poppins,sans-serif;cursor:pointer;min-height:42px}
+.nchip .ic{font-size:17px}
+.nchip.on{background:var(--bord);border-color:var(--bord);color:#fff}
+.nchip.av.on{background:#5b5b5b;border-color:#5b5b5b;text-decoration:line-through}
+.nchip:disabled{opacity:.35;cursor:default}
+.pcard{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:#fff}
+.phead{display:flex;gap:14px;align-items:flex-start}
+.bottle{flex:0 0 46px;display:flex;justify-content:center;padding-top:4px}
+.rank{font-size:12px;color:var(--or);letter-spacing:.04em}
+.rank b{color:var(--bord);font-size:14px}
+.pcard .name{font:600 18px 'Playfair Display',serif;color:var(--ink);margin-top:2px}
+.pcard .ref{font-size:12px;color:var(--or)}
+.pcard .fam{font-size:13px;font-weight:500;margin-top:2px}
+.gtag{font:600 11px Poppins,sans-serif;color:#fff;border-radius:6px;padding:2px 7px;vertical-align:middle;background:#8a8a8a}
+.gtag.F{background:#B76E79}.gtag.H{background:#0E5A66}.gtag.M{background:#8c7a5a}
+.fav{border:0;background:var(--champ);border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;flex:0 0 44px}
+.pnotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pnotes .n{background:var(--champ);border-radius:8px;padding:3px 9px;font-size:12.5px;color:var(--ink)}
+.pnotes .n.hit{background:var(--bord);color:#fff;font-weight:500}
+.pmeta{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.pprice{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.pprice b{color:var(--bord);font-size:15px}
+.assort{font-size:12.5px;color:var(--or);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Bulle d'Éclats</div>
+    <div class="logo-sub">Beauté &amp; bien-être · by Virginie</div>
+  </header>
+  <!-- ACCUEIL -->
+  <section id="v-home" class="card hero">
+    <h1>Trouve ton parfum</h1>
+    <p>Choisissez les notes que vous aimez, celles que vous évitez, et découvrez les parfums Olfazeta faits pour vous.</p>
+    <div style="margin-top:14px">
+      <span class="pill">⏱ 2 minutes</span><span class="pill">🌸 135 parfums</span><span class="pill">🔒 Données protégées</span>
+    </div>
+    <div class="stack">
+      <button class="btn btn-main" onclick="startQuiz()">Trouver mon parfum ✨</button>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section id="v-quiz" class="card hidden">
+    <div class="progress"><span id="bar"></span></div>
+    <div class="step-meta" id="qnum"></div>
+    <h2 id="qtitle"></h2>
+    <p class="qhelp" id="qhelp"></p>
+    <div id="qopts" class="opts"></div>
+    <div id="qtip"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevQ()">← Retour</button>
+      <button class="btn btn-main" id="qnext" onclick="nextQ()">Suivant →</button>
+    </div>
+  </section>
+
+  <!-- RÉSULTATS -->
+  <section id="v-res" class="hidden">
+    <div class="card hero">
+      <div class="step-meta">Votre sélection</div>
+      <h1>Vos parfums Olfazeta ✨</h1>
+      <div class="profile" id="profile"></div>
+    </div>
+    <div class="card" id="routine"></div>
+    <div class="gestes" id="gestes"></div>
+    <div class="mailbox send hidden" id="send-box">
+      <h3>📩 Envoyer mon diagnostic à <span class="who"></span></h3>
+      <p class="qhelp" style="margin-top:4px">Elle reçoit vos réponses et votre sélection, et vous recontacte pour vous conseiller.</p>
+      <form id="send-form" onsubmit="sendDiag(event)" novalidate>
+        <label class="field">Prénom *<input name="prenom" autocomplete="given-name" required></label>
+        <label class="field">Téléphone<input name="tel" type="tel" autocomplete="tel" placeholder="06 12 34 56 78"></label>
+        <label class="field">E-mail<input name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr"></label>
+        <p class="rgpd" style="margin-top:4px">Un téléphone ou un e-mail suffit.</p>
+        <label class="field">Un mot pour elle (facultatif)<textarea name="message" placeholder="Ex. : j'aimerais recevoir des échantillons…"></textarea></label>
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <label class="check"><input type="checkbox" name="rgpd"><span id="rgpd-txt">J'accepte que mon prénom, mes coordonnées et mes réponses soient transmis à Virginie Baptiste (Bulle d'Éclats), conseillère Chogan indépendante, uniquement pour me recontacter au sujet de mes parfums. Ils ne sont ni vendus ni utilisés à d'autres fins, et je peux demander leur suppression à tout moment.</span></label>
+        <details class="legal"><summary>En savoir plus sur vos données</summary>
+          <p><b>Qui reçoit vos données ?</b> Virginie Baptiste (Bulle d'Éclats), conseillère Chogan indépendante, seule destinataire.<br>
+          <b>Quelles données ?</b> Prénom, téléphone et/ou e-mail, message, réponses au questionnaire et parfums proposés.<br>
+          <b>Pourquoi ?</b> Vous recontacter pour vous conseiller sur vos parfums (base légale : votre consentement).<br>
+          <b>Comment ?</b> Le formulaire est transmis par e-mail via le service Web3Forms. Rien n'est enregistré dans cette application.<br>
+          <b>Combien de temps ?</b> Au maximum 3 ans après votre dernier contact.<br>
+          <b>Vos droits :</b> accès, rectification, suppression et retrait du consentement à tout moment, en contactant directement votre conseillère. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+        </details>
+        <div class="err" id="send-msg"></div>
+        <button class="btn btn-main" type="submit">📩 Envoyer mon diagnostic</button>
+      </form>
+      <div class="okbox hidden" id="send-ok"><div class="big">💌</div><h3>Diagnostic envoyé !</h3><p class="qhelp"><span class="who"></span> l'a bien reçu et va vous recontacter très vite.</p></div>
+    </div>
+    <div class="mailbox">
+      <h3>🖼️ Garder ma sélection</h3>
+      <p class="qhelp" style="margin-top:4px">Créez votre <b>fiche parfums</b> (une image avec vos parfums, références et prix) pour la garder ou la partager. Si vous avez mis des ❤️, seuls vos coups de cœur y figurent.</p>
+      <button class="btn btn-main" onclick="openCard()">🖼️ Créer ma fiche parfums</button>
+      <button class="btn btn-soft" onclick="copyRoutine()">📋 Copier ma sélection</button>
+      <div class="rgpd">🔒 Cette fiche reste sur votre téléphone : rien n'est enregistré dans l'application.</div>
+    </div>
+    <div class="cta">
+      <h2>Envie de les sentir&nbsp;?</h2>
+      <p>Virginie vous fait découvrir vos parfums, vous conseille et prépare votre commande.</p>
+      <button class="btn" onclick="copyRoutine()">📋 Copier ma sélection</button>
+      <a class="btn" href="https://ig.me/m/virginiebulledeclats" target="_blank" rel="noopener">💬 Écrire sur Instagram</a>
+      <a class="btn" href="https://bio.site/VirginieBulledeclats" target="_blank" rel="noopener">🔗 Tous mes liens</a>
+      <p style="margin:12px 0 0;font-size:14px">📞 07 84 03 81 27 · @virginiebulledeclats</p>
+    </div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn btn-soft" onclick="restart()">↺ Refaire le test</button>
+    </div>
+  </section>
+
+  <footer>
+    Notes olfactives indicatives : chaque peau révèle un parfum à sa façon.<br>
+    Parfums Olfazeta by Chogan. Bulle d'Éclats · Virginie Baptiste, conseillère indépendante.
+  </footer>
+</div>
+<div id="card-modal" class="hidden" style="position:fixed;inset:0;background:rgba(20,30,35,.72);z-index:50;overflow:auto;padding:16px">
+  <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:20px;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Votre fiche parfums</h3><button class="btn btn-ghost" onclick="closeCard()">✕ Fermer</button></div>
+    <button class="btn btn-main" style="width:100%;margin-top:8px" onclick="saveCard()">📥 Enregistrer / partager ma fiche</button>
+    <p class="tip">Vous pouvez aussi appuyer longuement sur l'image (ou clic droit sur ordinateur) pour l'enregistrer.</p>
+    <img id="card-img" alt="Ma fiche parfums" style="width:100%;border-radius:12px;margin-top:10px;box-shadow:0 0 0 1px var(--line)">
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const WEB3FORMS_KEY = "318ed1a9-2d50-4308-8808-b0fa2c0a249a";
+const BRAND={appName:"Trouve ton parfum · Bulle d'Éclats",cardTitle:"Bulle d'Éclats",cardTitleFont:'72px "Great Vibes", cursive',cardTitleY:115,cardSub:'Beauté & bien-être · by Virginie',
+  cardFooter:()=>"Virginie · Bulle d'Éclats · 07 84 03 81 27 · @virginiebulledeclats"};
+const TEAM=false;
+const SEND={key:WEB3FORMS_KEY,name:'Virginie'};
+
+const P=[{"num": "085", "ref": "085W", "name": "Serendipity", "g": "F", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré floral", "it": "E", "sa": "T", "notes": ["poivre rose", "citron", "jasmin", "iris", "patchouli", "vétiver", "vanille", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "089", "ref": "089W", "name": "Ville Lumière", "g": "F", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré floral", "it": "E", "sa": "T", "notes": ["fraise", "framboise", "poire", "bergamote", "pivoine", "jasmin", "patchouli", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "115", "ref": "115W", "name": "Icon", "g": "F", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré floral", "it": "E", "sa": "T", "notes": ["poire", "bergamote", "rose", "jasmin", "vanille", "patchouli", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "039", "ref": "039W", "name": "Darling", "g": "F", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré fruité", "it": "E", "sa": "T", "notes": ["mandarine", "fraise", "caramel", "jasmin", "rose", "violette", "patchouli", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "080", "ref": "080W", "name": "Absolutely", "g": "F", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré fruité", "it": "E", "sa": "T", "notes": ["cassis", "mandarine", "rose", "freesia", "vanille", "patchouli", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "093", "ref": "093W", "name": "", "g": "F", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré fruité", "it": "E", "sa": "T", "notes": ["pomme verte", "citron", "poivre rose", "rose", "pêche", "santal", "patchouli", "musc"], "flag": false, "price": 57, "refill": 17.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "068", "ref": "068M", "name": "", "g": "H", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré fruité", "it": "F", "sa": "T", "notes": ["ananas", "bergamote", "cassis", "pomme", "bouleau", "jasmin", "rose", "mousse de chêne", "ambre gris", "vanille", "musc"], "flag": false, "price": 57, "refill": 17.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "110", "ref": "110U", "name": "Mystic Spell", "g": "M", "fam": "Chyprés", "famc": "#7a4a3a", "famd": "Accord de bois et de mousse sur fond fleuri, chic et un peu sec.", "st": "Chypré fruité", "it": "F", "sa": "T", "notes": ["fruit de la passion", "pêche", "framboise", "cassis", "poire", "muguet", "vanille", "patchouli", "santal", "musc"], "flag": false, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "012", "ref": "012M", "name": "Revenant", "g": "H", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["citron", "bergamote", "basilic", "romarin", "jasmin", "vétiver", "mousse de chêne"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "021", "ref": "021M", "name": "Aqua Soul For Him", "g": "H", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["mandarine", "pamplemousse", "genévrier", "poivre", "romarin", "encens", "mousse de chêne", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "091", "ref": "091M", "name": "Bond", "g": "H", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["citron", "bergamote", "notes marines", "cardamome", "cèdre", "mousse de chêne", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "113", "ref": "113M", "name": "Your Journey", "g": "H", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["citron", "bergamote", "menthe", "poivre", "cèdre", "musc"], "flag": false, "price": 57, "refill": 17.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "099", "ref": "099U", "name": "Orange Sun", "g": "M", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["mandarine", "citron", "basilic", "menthe", "fleur d'oranger", "jasmin", "vétiver", "ambre"], "flag": false, "price": 45, "refill": 13.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "112", "ref": "112U", "name": "Riviera", "g": "M", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["néroli", "bergamote", "citron", "mandarine", "lavande", "romarin", "fleur d'oranger", "jasmin", "ambre"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "155", "ref": "155U", "name": "True Self", "g": "M", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["citron", "bergamote", "ananas", "thé vert", "jasmin", "muguet", "cèdre", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "060", "ref": "060M", "name": "Majesty", "g": "H", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé aromatique", "it": "L", "sa": "E", "notes": ["bergamote", "citron", "mandarine", "notes marines", "sel", "iris", "bois", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "125", "ref": "125U", "name": "Mediterraneo", "g": "M", "fam": "Hespéridés", "famc": "#c27a3a", "famd": "Essences d'agrumes, fraîcheur immédiate, légèreté en tête de sillage.", "st": "Hespéridé", "it": "L", "sa": "E", "notes": ["bergamote", "citron", "mandarine", "jasmin", "ylang-ylang", "bois", "musc"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "084", "ref": "084M", "name": "", "g": "H", "fam": "Fougères", "famc": "#7d6a52", "famd": "Senteurs aromatiques franches, très masculines, fraîches et boisées.", "st": "Fougère aromatique", "it": "E", "sa": "T", "notes": ["bergamote", "pamplemousse", "figue", "notes marines", "poivre", "patchouli", "encens", "tonka", "safran", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "086", "ref": "086M", "name": "Titan", "g": "H", "fam": "Fougères", "famc": "#7d6a52", "famd": "Senteurs aromatiques franches, très masculines, fraîches et boisées.", "st": "Fougère aromatique", "it": "E", "sa": "T", "notes": ["bergamote", "lavande", "ananas", "géranium", "rose", "tonka", "santal", "mousse de chêne"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "094", "ref": "094M", "name": "Revenant Intense", "g": "H", "fam": "Fougères", "famc": "#7d6a52", "famd": "Senteurs aromatiques franches, très masculines, fraîches et boisées.", "st": "Fougère aromatique", "it": "E", "sa": "T", "notes": ["bergamote", "poivre", "lavande", "géranium", "ambroxan", "cèdre", "vétiver", "patchouli"], "flag": false, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "122", "ref": "122W", "name": "Volare", "g": "F", "fam": "Fougères", "famc": "#7d6a52", "famd": "Senteurs aromatiques franches, très masculines, fraîches et boisées.", "st": "Fougère ambré / orientale", "it": "E", "sa": "H", "notes": ["lavande", "mandarine", "fleur d'oranger", "jasmin", "vanille", "ambre gris", "cèdre", "musc"], "flag": false, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "016", "ref": "016M", "name": "Sailor", "g": "H", "fam": "Fougères", "famc": "#7d6a52", "famd": "Senteurs aromatiques franches, très masculines, fraîches et boisées.", "st": "Fougère ambré / orientale", "it": "F", "sa": "H", "notes": ["lavande", "menthe", "cardamome", "bergamote", "cannelle", "fleur d'oranger", "vanille", "tonka", "santal", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "075", "ref": "75M", "name": "Xcellence", "g": "H", "fam": "Fougères", "famc": "#7d6a52", "famd": "Senteurs aromatiques franches, très masculines, fraîches et boisées.", "st": "Fougère ambré / orientale", "it": "E", "sa": "H", "notes": ["lavande", "épices", "vanille", "tonka", "bois"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "106", "ref": "106U", "name": "Rebel Icon", "g": "M", "fam": "Cuirés", "famc": "#4a2a22", "famd": "Notes sèches de cuir, tabac et fumée. Une famille rare, très typée.", "st": "Cuiré", "it": "F", "sa": "H", "notes": ["lavande", "sauge", "amande", "cuir", "iris", "vanille", "tonka"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "142", "ref": "142U", "name": "Dark Eclipse", "g": "M", "fam": "Cuirés", "famc": "#4a2a22", "famd": "Notes sèches de cuir, tabac et fumée. Une famille rare, très typée.", "st": "Cuiré", "it": "F", "sa": "H", "notes": ["cardamome", "cuir", "jasmin", "patchouli", "vétiver", "mousse", "ambre"], "flag": false, "price": 57, "refill": 17.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "138", "ref": "138U", "name": "Woodland", "g": "M", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé", "it": "E", "sa": "T", "notes": ["santal", "cèdre", "bois", "musc"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "001", "ref": "001M", "name": "Prestige For Him", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "F", "sa": "H", "notes": ["pamplemousse", "menthe", "mandarine", "cannelle", "rose", "épices", "cuir", "ambre", "patchouli"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "004", "ref": "004M", "name": "Pure Ego For Him", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "E", "sa": "H", "notes": ["pamplemousse", "coriandre", "basilic", "cardamome", "gingembre", "fleur d'oranger", "tabac", "ambre", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "020", "ref": "020M", "name": "Obscuro", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "E", "sa": "H", "notes": ["cardamome", "bergamote", "lavande", "cèdre", "vétiver", "cumin"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "022", "ref": "022M", "name": "Elemental", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "E", "sa": "H", "notes": ["orange", "pamplemousse", "poivre", "géranium", "vétiver", "cèdre", "patchouli", "benjoin"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "032", "ref": "032M", "name": "Explosive", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "F", "sa": "H", "notes": ["piment", "poivre rose", "bergamote", "safran", "cannelle", "tabac", "cuir", "vétiver"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "087", "ref": "087M", "name": "Wildman", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "F", "sa": "H", "notes": ["citron", "gingembre", "lavande", "menthe", "cardamome", "genévrier", "tonka", "vétiver", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "031", "ref": "031M", "name": "Real Man", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé épicé", "it": "E", "sa": "H", "notes": ["lavande", "mandarine", "cardamome", "gingembre", "poivre", "cèdre", "tabac"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "038", "ref": "038M", "name": "Abyss", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "E", "sa": "T", "notes": ["pamplemousse", "citron", "menthe", "poivre rose", "gingembre", "jasmin", "encens", "vétiver", "cèdre", "santal", "patchouli"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "052", "ref": "052M", "name": "Arabian Mirage", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "E", "sa": "T", "notes": ["lavande", "mandarine", "menthe", "coriandre", "cumin", "santal", "vanille", "tonka", "mousse de chêne"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "062", "ref": "062M", "name": "Extreme", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "E", "sa": "T", "notes": ["lavande", "basilic", "géranium", "tabac", "bois", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "074", "ref": "74M", "name": "Essence Noire", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "F", "sa": "T", "notes": ["chanvre", "résines", "oud", "tabac", "café", "encens"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "147", "ref": "147M", "name": "Dark Nectar", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "F", "sa": "T", "notes": ["encens", "cuir", "patchouli", "cèdre", "myrrhe"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "152", "ref": "152M", "name": "To The Edge For Him", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "E", "sa": "T", "notes": ["citron", "lavande", "fleur d'oranger", "néroli", "patchouli", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "160", "ref": "160M", "name": "British Charm For Him", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "E", "sa": "T", "notes": ["bergamote", "genévrier", "poivre", "cèdre", "benjoin"], "flag": true, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "048", "ref": "048M", "name": "Sublime For Him", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aromatique", "it": "E", "sa": "T", "notes": ["bergamote", "mandarine", "poivre", "cèdre", "vétiver", "vanille", "tonka", "citron"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "061", "ref": "061M", "name": "Triumph", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aquatique", "it": "E", "sa": "E", "notes": ["pamplemousse", "notes marines", "mandarine", "laurier", "jasmin", "gaïac", "mousse de chêne", "patchouli", "ambre gris"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "069", "ref": "069M", "name": "Seaside", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé aquatique", "it": "L", "sa": "E", "notes": ["notes marines", "sel", "algues", "myrte", "cèdre", "ambre gris"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "135", "ref": "135U", "name": "Mystic Forest", "g": "M", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé chypré", "it": "F", "sa": "T", "notes": ["iris", "myrrhe", "encens", "miel", "cuir", "vanille", "patchouli", "musc"], "flag": false, "price": 57, "refill": 17.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "003", "ref": "003M", "name": "Fireborn", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé floral musqué", "it": "E", "sa": "T", "notes": ["violette", "lavande", "bergamote", "muscade", "cuir", "cèdre", "santal", "vétiver", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "018", "ref": "018M", "name": "Revelation", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé floral musqué", "it": "E", "sa": "T", "notes": ["cardamome", "bergamote", "cumin", "cèdre", "vétiver", "cuir", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "136", "ref": "136M", "name": "Modern Man", "g": "H", "fam": "Boisés", "famc": "#8a5a2a", "famd": "Cœur de bois noble — santal, cèdre, vétiver — chaleureux et enveloppant.", "st": "Boisé floral musqué", "it": "E", "sa": "T", "notes": ["iris", "lavande", "poire", "cacao", "vétiver", "cèdre"], "flag": false, "price": 45, "refill": 13.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "044", "ref": "044U", "name": "", "g": "M", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique", "it": "L", "sa": "E", "notes": ["bergamote", "mandarine", "thé vert", "cassis", "galbanum", "santal", "musc"], "flag": false, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "079", "ref": "079M", "name": "So True", "g": "H", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique", "it": "E", "sa": "T", "notes": ["bergamote", "fleur d'oranger", "patchouli", "bois", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "140", "ref": "140M", "name": "Cupid", "g": "H", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique fougère", "it": "F", "sa": "T", "notes": ["menthe", "pomme verte", "citron", "géranium", "tonka", "vanille", "vétiver", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "157", "ref": "157M", "name": "Aftertouch", "g": "H", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique épicé", "it": "E", "sa": "H", "notes": ["gingembre", "fleur de maninka", "cuir", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "137", "ref": "137U", "name": "Sicilian Garden", "g": "M", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique épicé", "it": "F", "sa": "H", "notes": ["lavande", "bergamote", "citron", "miel", "cannelle", "jasmin", "tabac", "tonka", "vanille"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "156", "ref": "156W", "name": "Unbending Woman", "g": "F", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique vert", "it": "L", "sa": "E", "notes": ["pomme", "cassis", "jasmin", "lotus", "santal"], "flag": true, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "150", "ref": "150M", "name": "Unbending Man", "g": "H", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique vert", "it": "L", "sa": "E", "notes": ["pomme verte", "menthe", "lavande", "sauge", "sapin", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "002", "ref": "002M", "name": "Deep Blue For Him", "g": "H", "fam": "Aromatiques", "famc": "#8c8466", "famd": "Notes vertes et herbacées, propres et vivifiantes.", "st": "Aromatique aquatique", "it": "L", "sa": "E", "notes": ["notes marines", "bergamote", "citron", "néroli", "jasmin", "romarin", "patchouli", "cèdre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "101", "ref": "101U", "name": "Soft Caress", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré", "it": "F", "sa": "H", "notes": ["ambre", "encens", "myrrhe", "bois"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "124", "ref": "124U", "name": "Everlasting", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré", "it": "F", "sa": "H", "notes": ["ambre", "vanille", "bois"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "129", "ref": "129U", "name": "Chlorophyll", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré", "it": "F", "sa": "H", "notes": ["orange", "citron", "bergamote", "fruits rouges", "pêche", "ambre", "vanille", "musc"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": true, "creme": false}, {"num": "010", "ref": "010W", "name": "Stranger", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["jasmin", "bois de cachemire", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "015", "ref": "015M", "name": "Urbe", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "E", "sa": "H", "notes": ["sel", "gingembre", "sauge", "vétiver", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "030", "ref": "030M", "name": "Maverick", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["citron", "bergamote", "sauge", "cannelle", "praliné", "patchouli", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "037", "ref": "037M", "name": "Gentleman", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "E", "sa": "H", "notes": ["ambre", "épices", "bois"], "flag": true, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "072", "ref": "072U", "name": "Earth Memory", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["patchouli", "vanille", "ambre", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "073", "ref": "073U", "name": "The Summit", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "E", "sa": "H", "notes": ["bergamote", "pamplemousse", "citron", "santal", "cèdre", "ambre", "musc"], "flag": false, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "102", "ref": "102U", "name": "Soft Rays", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["amande", "ambre", "bois"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "114", "ref": "114U", "name": "Desert Whisper", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["oud", "benjoin", "encens", "framboise", "rose", "géranium", "bouleau"], "flag": false, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "127", "ref": "127U", "name": "Agar Forest", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["oud", "bois de rose", "cardamome", "poivre", "santal", "vétiver", "tonka", "ambre", "vanille"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "141", "ref": "141U", "name": "Sands of Time", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["oud", "ambre", "encens", "rose"], "flag": true, "price": 65, "refill": 22.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "054", "ref": "054U", "name": "Night Flower", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["truffe", "ylang-ylang", "cassis", "orchidée", "épices", "chocolat", "patchouli", "vanille", "encens", "santal"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "066", "ref": "066M", "name": "Rock Soul", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["gingembre", "fleur de maninka", "cuir", "ambre", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "162", "ref": "162M", "name": "Eternal Love For Him", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["vanille", "lavande", "vétiver"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "118", "ref": "118U", "name": "", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["safran", "jasmin", "ambre gris", "cèdre", "résine de sapin"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": true, "creme": false}, {"num": "139", "ref": "139U", "name": "Sahara Blush", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré boisé", "it": "F", "sa": "H", "notes": ["safran", "rose", "oud", "ambre gris"], "flag": false, "price": 65, "refill": 22.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "006", "ref": "006W", "name": "Addiction", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré épicé", "it": "F", "sa": "H", "notes": ["mandarine", "girofle", "poivre", "jasmin", "rose", "myrrhe", "encens", "vanille", "patchouli"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "033", "ref": "033M", "name": "Nightfall", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré épicé", "it": "F", "sa": "H", "notes": ["citron", "bergamote", "fleur d'olivier", "tonka", "cuir", "tabac", "gaïac"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "117", "ref": "117U", "name": "Velvet Smoke", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré épicé", "it": "F", "sa": "H", "notes": ["tabac", "vanille", "cacao", "tonka", "épices", "fruits secs"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "088", "ref": "088M", "name": "Midnight Man", "g": "H", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré épicé", "it": "F", "sa": "H", "notes": ["rhum", "épices", "cuir", "tubéreuse", "iris", "tonka", "gaïac"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "130", "ref": "130U", "name": "Oceanic Pulse", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré aquatique", "it": "F", "sa": "H", "notes": ["notes marines", "algues", "ambre gris", "musc"], "flag": false, "price": 65, "refill": 22.9, "fmt": "50 ml", "lux": true, "gel": true, "creme": false}, {"num": "023", "ref": "023W", "name": "Fatale", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["noix de coco", "prune", "abricot", "amande", "jasmin", "vanille", "santal", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "028", "ref": "028W", "name": "Etherea", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["bergamote", "caramel", "chocolat", "miel", "praliné", "patchouli", "vanille"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "040", "ref": "040W", "name": "Magnetic", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "E", "sa": "H", "notes": ["passiflore", "vanille", "gaïac", "vétiver"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "055", "ref": "055W", "name": "Black Addiction", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["café", "vanille", "poivre rose", "fleur d'oranger", "poire", "jasmin", "patchouli", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "071", "ref": "071W", "name": "Sublime For Her", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "E", "sa": "H", "notes": ["mandarine", "pêche", "jasmin", "rose", "magnolia", "vanille", "vétiver", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "090", "ref": "090W", "name": "Femme Fatale", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["orange amère", "citron", "rose", "amande", "tonka", "vanille", "santal"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "145", "ref": "145W", "name": "Forever Yours", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "E", "sa": "H", "notes": ["citron confit", "fleur d'oranger", "vanille"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "105", "ref": "105U", "name": "Expresso", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["café", "rose", "ambre", "vanille", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": false}, {"num": "128", "ref": "128U", "name": "Sugar Poison", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["vanille", "café", "safran", "encens", "bois"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "134", "ref": "134U", "name": "Orange Nectar", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["pêche", "orange", "cardamome", "rhum", "vanille", "patchouli", "santal"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": true, "creme": false}, {"num": "143", "ref": "143U", "name": "Sweet Dust", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "E", "sa": "H", "notes": ["vanille", "noix de coco", "musc"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "144", "ref": "144U", "name": "Creamy Dream", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "E", "sa": "H", "notes": ["caramel", "lait", "vanille", "miel", "musc"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "131", "ref": "131W", "name": "Chica Mala", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["amande", "café", "jasmin", "tubéreuse", "tonka", "cacao"], "flag": true, "price": 48, "refill": 14.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "111", "ref": "111U", "name": "Ruby Love", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Oriental vanillé", "it": "F", "sa": "H", "notes": ["cerise", "amande", "rose", "jasmin", "tonka", "vanille", "santal"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": true, "creme": false}, {"num": "014", "ref": "014W", "name": "Statement", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["bergamote", "cassis", "jasmin", "muguet", "vanille", "tonka", "santal", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "026", "ref": "026W", "name": "Wild Poppy", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "L", "sa": "E", "notes": ["violette", "rose", "aubépine", "vanille", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "027", "ref": "027W", "name": "L'Amour Rare", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["pêche", "abricot", "rose", "iris", "lilas", "vanille", "santal", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "051", "ref": "051W", "name": "Miss Bijou", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["orange", "bergamote", "rose", "jasmin", "litchi", "patchouli", "vétiver", "vanille", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "056", "ref": "056W", "name": "Light & Dark", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["mandarine", "safran", "lys", "ylang-ylang", "orchidée", "vanille", "tonka", "bois"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "057", "ref": "057W", "name": "Pure Purple", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["pamplemousse", "rose", "iris", "héliotrope", "bois", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "067", "ref": "067W", "name": "Victoria", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["mandarine", "jasmin", "fleur de gingembre", "vanille salée", "santal", "ambre gris"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "070", "ref": "070W", "name": "Pure Ego For Her", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["pêche", "litchi", "mandarine", "lys", "jasmin", "prune", "vanille", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "081", "ref": "081W", "name": "Allure Éternelle", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["fleur d'oranger", "rose", "gingembre", "iris", "vanille", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "097", "ref": "097W", "name": "Vita", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["poire", "jasmin", "vanille", "musc"], "flag": true, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "109", "ref": "109W", "name": "Pure Gold Intense", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["jasmin", "rose", "fleur d'oranger", "benjoin", "vanille"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "116", "ref": "116W", "name": "Declare", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["framboise", "mandarine", "cardamome", "rose", "gardénia", "vanille"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "121", "ref": "121W", "name": "Secret Desire", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["poire", "fleur d'oranger", "tubéreuse", "jasmin", "patchouli", "vétiver", "vanille"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "133", "ref": "133W", "name": "Enigma", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["poire", "bergamote", "mandarine", "néroli", "jasmin", "ambre", "vanille", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "148", "ref": "148W", "name": "Divine Aura", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["lavande", "vanille", "gingembre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "047", "ref": "047W", "name": "", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["poivre", "cardamome", "gingembre", "gardénia", "pivoine", "fleur d'oranger", "noix de coco", "ambre", "santal", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "064", "ref": "064W", "name": "Talisman", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["orange sanguine", "safran", "tiaré", "patchouli", "ambre"], "flag": true, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "119", "ref": "119W", "name": "Dark Affair", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["miel", "orange sanguine", "mandarine", "gardénia", "fleur d'oranger", "jasmin", "patchouli"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "151", "ref": "151W", "name": "To The Edge For Her", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["mandarine", "poivre rose", "lilas", "géranium", "pêche", "patchouli", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "161", "ref": "161W", "name": "Eternal Love For Her", "g": "F", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "F", "sa": "H", "notes": ["vanille", "jasmin", "bois"], "flag": true, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "126", "ref": "126U", "name": "Lumière Dorée", "g": "M", "fam": "Ambrés", "famc": "#a8603e", "famd": "Sillages orientaux, chauds, vanillés et enveloppants.", "st": "Ambré floral", "it": "E", "sa": "H", "notes": ["bergamote", "cardamome", "pistache", "tubéreuse", "jasmin", "ylang-ylang", "noix de coco", "ambre", "benjoin"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "049", "ref": "049W", "name": "Pearl Bloom", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral", "it": "L", "sa": "E", "notes": ["néroli", "papaye", "narcisse", "amaryllis", "lys", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "096", "ref": "096W", "name": "The Muse", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral", "it": "E", "sa": "T", "notes": ["mandarine", "pamplemousse", "jasmin", "tubéreuse", "fleur d'oranger", "ylang-ylang", "santal", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "132", "ref": "132W", "name": "My Rules", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral", "it": "E", "sa": "T", "notes": ["bergamote", "fleur d'oranger", "tubéreuse", "jasmin", "vanille", "cèdre", "musc"], "flag": false, "price": 45, "refill": 13.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "158", "ref": "158W", "name": "Wild Bloom", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral", "it": "E", "sa": "T", "notes": ["poire", "gardénia", "jasmin", "patchouli", "sucre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "146", "ref": "146U", "name": "Scarlet Flame", "g": "M", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral", "it": "E", "sa": "T", "notes": ["rose", "safran", "bois"], "flag": true, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "007", "ref": "007W", "name": "Pure Gold", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "E", "sa": "T", "notes": ["poire", "melon", "mandarine", "bergamote", "jasmin", "rose", "tubéreuse", "ylang-ylang", "vanille", "cèdre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "011", "ref": "011W", "name": "Aqua Soul For Her", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "L", "sa": "E", "notes": ["citron", "pomme", "cèdre", "bambou", "jasmin", "rose", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "019", "ref": "019W", "name": "Prestige For Her", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "F", "sa": "T", "notes": ["framboise", "néroli", "citron", "jasmin", "fleur d'oranger", "gardénia", "miel", "patchouli", "ambre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "042", "ref": "042W", "name": "Bonheur Suprême", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "F", "sa": "T", "notes": ["cassis", "poire", "iris", "jasmin", "fleur d'oranger", "praliné", "vanille", "patchouli", "tonka"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": true, "creme": true}, {"num": "082", "ref": "082W", "name": "Jeunesse", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "E", "sa": "T", "notes": ["groseille", "poivre rose", "jasmin", "rose", "pivoine", "panna cotta", "patchouli", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "120", "ref": "120W", "name": "Haute Couture", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "E", "sa": "T", "notes": ["cerise", "amande", "bergamote", "rose", "réglisse", "thé noir", "vanille", "patchouli"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "123", "ref": "123W", "name": "Sweet Rebel", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "F", "sa": "T", "notes": ["tubéreuse", "jasmin", "rose", "osmanthus", "narcisse", "ambre", "cèdre"], "flag": false, "price": 52, "refill": 19.9, "fmt": "50 ml", "lux": true, "gel": false, "creme": false}, {"num": "159", "ref": "159W", "name": "British Charm For Her", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral fruité", "it": "E", "sa": "T", "notes": ["fraise", "framboise", "cassis", "mûre", "jasmin", "violette", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "029", "ref": "029W", "name": "Rêve Parisien", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral aquatique", "it": "L", "sa": "E", "notes": ["lotus", "freesia", "melon", "rose", "muguet", "lys", "osmanthus", "cèdre", "santal", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "076", "ref": "076W", "name": "Deep Blue For Her", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral aquatique", "it": "L", "sa": "E", "notes": ["menthe", "citron", "jasmin", "notes marines", "cèdre", "labdanum"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "024", "ref": "024W", "name": "The Essence", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral aldéhydé", "it": "E", "sa": "T", "notes": ["aldéhydes", "néroli", "ylang-ylang", "jasmin", "rose", "iris", "vanille", "santal", "vétiver", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "025", "ref": "025W", "name": "Her Secret", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral boisé musqué", "it": "E", "sa": "T", "notes": ["rose", "pêche", "osmanthus", "ambre", "vanille", "patchouli", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "053", "ref": "053W", "name": "Vanité", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral boisé musqué", "it": "E", "sa": "T", "notes": ["gardénia", "fleur d'oranger", "rose", "cèdre", "vétiver", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "098", "ref": "098W", "name": "Euphoria", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral boisé musqué", "it": "E", "sa": "T", "notes": ["bergamote", "mandarine", "jasmin", "rose", "santal", "ambre", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "154", "ref": "154W", "name": "Liaison Rose", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral boisé musqué", "it": "L", "sa": "E", "notes": ["iris", "mimosa", "rose", "héliotrope", "musc"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "100", "ref": "100U", "name": "Mystic Woods", "g": "M", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral boisé musqué", "it": "F", "sa": "T", "notes": ["rose", "patchouli", "safran", "oud", "ambre", "santal"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}, {"num": "153", "ref": "153W", "name": "Rose Dust", "g": "F", "fam": "Floraux", "famc": "#c48a8a", "famd": "Le bouquet d'une fleur — ou d'un mélange floral — dans toute sa pureté.", "st": "Floral boisé musqué", "it": "L", "sa": "E", "notes": ["pivoine", "litchi", "freesia", "rose", "magnolia", "muguet", "ambre", "cèdre"], "flag": false, "price": 35, "refill": 11.9, "fmt": "70 ml", "lux": false, "gel": false, "creme": false}];
+/* ============ FICHE ROUTINE (image) ============ */
+function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function wrap(c,t,maxW){const w=t.split(' ');const lines=[];let l='';for(const x of w){const tt=l?l+' '+x:x;if(c.measureText(tt).width>maxW&&l){lines.push(l);l=x}else l=tt}if(l)lines.push(l);return lines;}
+function fit(c,t,w){if(c.measureText(t).width<=w)return t;while(t.length&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…';}
+async function buildCard(){
+  try{await document.fonts.ready}catch(e){}
+  const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+  const BORD=V('--bord'),OR=V('--or'),CH=V('--champ'),INK=V('--ink'),MU=V('--muted'),LINE=V('--line');
+  const r=window._routine||[];const W=1080,PAD=60,ROW=170;
+  let H=420;r.forEach(([_,a])=>H+=80+a.length*ROW);H+=350;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,BORD);g.addColorStop(1,OR);c.fillStyle=g;c.fillRect(0,0,W,250);
+  c.fillStyle='#fff';c.textAlign='center';
+  c.font=BRAND.cardTitleFont;c.fillText(BRAND.cardTitle,W/2,BRAND.cardTitleY);
+  c.font='500 26px Poppins, sans-serif';c.fillText(BRAND.cardSub,W/2,165);
+  c.font='600 34px Poppins, sans-serif';c.fillText('Ma routine cheveux personnalisée',W/2,220);
+  c.fillStyle=MU;c.font='400 26px Poppins, sans-serif';
+  c.fillText(fit(c,document.getElementById('profile').innerText.replace(/\n+/g,' · '),W-2*PAD),W/2,300);
+  let y=360;c.textAlign='left';
+  const imgs={};await Promise.all(r.flatMap(([_,a])=>a.map(async x=>{imgs[x.p]=await loadImg(x.img)})));
+  r.forEach(([t,a],si)=>{
+    c.fillStyle=BORD;c.beginPath();c.arc(PAD+22,y+18,22,0,7);c.fill();
+    c.fillStyle='#fff';c.font='600 24px Poppins, sans-serif';c.textAlign='center';c.fillText(si+1,PAD+22,y+27);
+    c.textAlign='left';c.fillStyle=BORD;c.font='600 36px "Playfair Display", serif';c.fillText(t,PAD+60,y+31);y+=70;
+    a.forEach(x=>{
+      const im=imgs[x.p],S=130;
+      c.save();rr(c,PAD,y,S,S,18);c.clip();c.fillStyle='#fff';c.fillRect(PAD,y,S,S);
+      if(im){const sc=Math.min(S/im.width,S/im.height)*0.92,iw=im.width*sc,ih=im.height*sc;c.drawImage(im,PAD+(S-iw)/2,y+(S-ih)/2,iw,ih);}
+      c.restore();c.strokeStyle=LINE;c.lineWidth=2;rr(c,PAD,y,S,S,18);c.stroke();
+      const tx=PAD+S+34,maxW=W-tx-PAD-170;
+      c.fillStyle=INK;c.font='600 28px Poppins, sans-serif';const nl=wrap(c,x.name,maxW).slice(0,2);nl.forEach((l,i)=>c.fillText(l,tx,y+34+i*34));
+      const yy=y+34+nl.length*34+6;c.fillStyle=BORD;c.font='500 25px Poppins, sans-serif';c.fillText(fit(c,x.shade,maxW+150),tx,yy);
+      c.fillStyle=OR;c.font='400 22px Poppins, sans-serif';c.fillText('Réf. '+x.ref,tx,yy+32);
+      c.textAlign='right';c.fillStyle=BORD;c.font='600 30px Poppins, sans-serif';c.fillText(eur(x.price),W-PAD,y+40);c.textAlign='left';
+      c.strokeStyle=LINE;c.lineWidth=2;c.beginPath();c.moveTo(PAD,y+ROW-14);c.lineTo(W-PAD,y+ROW-14);c.stroke();
+      y+=ROW;});
+    y+=10;});
+  y+=20;c.fillStyle=CH;rr(c,PAD,y,W-2*PAD,110,22);c.fill();
+  c.fillStyle=BORD;c.font='500 30px Poppins, sans-serif';c.fillText('Total de la routine complète',PAD+34,y+66);
+  c.textAlign='right';c.font='600 46px "Playfair Display", serif';c.fillText(eur(routineTotal()),W-PAD-34,y+72);
+  y+=160;c.textAlign='center';c.fillStyle=MU;c.font='400 22px Poppins, sans-serif';
+  c.fillText('Prix publics TTC indicatifs, hors livraison. Conseils à affiner avec votre conseillère.',W/2,y);
+  c.fillStyle=BORD;c.font='500 24px Poppins, sans-serif';c.fillText(fit(c,BRAND.cardFooter(),W-2*PAD),W/2,y+44);
+  return cv;
+}
+let CARD=null;
+async function openCard(){toast('Création de votre fiche…');
+  CARD=await buildCard();document.getElementById('card-img').src=CARD.toDataURL('image/png');
+  document.getElementById('card-modal').classList.remove('hidden');}
+function closeCard(){document.getElementById('card-modal').classList.add('hidden');}
+function saveCard(){if(!CARD)return;
+  CARD.toBlob(async b=>{
+    const file=new File([b],'mes-parfums-olfazeta.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mes parfums'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mes-parfums-olfazeta.png';document.body.appendChild(a);a.click();a.remove();toast('Fiche enregistrée ✨');
+  },'image/png');}
+
+/* ============ COPIE ============ */
+function copyRoutine(){
+  const txt="Bonjour ! Voici mon résultat :\n\n"+routineText()+"\n\nPouvez-vous me conseiller ? Merci 🌸";
+  const done=()=>toast('Routine copiée !');
+  try{navigator.clipboard.writeText(txt).then(done).catch(()=>fallback(txt));}catch(e){fallback(txt);}
+}
+function fallback(txt){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('Routine copiée !');}catch(e){toast('Copie impossible : faites une capture d\'écran 📸');}ta.remove();}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ============ ENVOI DU DIAGNOSTIC (Web3Forms) ============ */
+function answersText(){
+  const lines=[];Q.forEach(q=>{const v=A[q.id];if(v==null)return;
+    const vals=(Array.isArray(v)?v:[v]).map(x=>{const o=q.o.find(o=>o[0]===x);return o?o[1]:x});
+    lines.push(`• ${q.title} ${vals.join(', ')}`);});
+  return lines.join("\n");}
+function setupSend(){
+  const box=document.getElementById('send-box');if(!box)return;
+  const ok=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(SEND.key||'');
+  box.classList.toggle('hidden',!ok);
+  document.querySelectorAll('.who').forEach(e=>e.textContent=SEND.name||'votre conseillère');
+}
+async function sendDiag(ev){
+  ev.preventDefault();
+  const f=ev.target,v=n=>(f.elements[n].value||'').trim();
+  const msg=document.getElementById('send-msg');
+  if(!v('prenom')){msg.textContent='Indiquez votre prénom.';return;}
+  if(!v('tel')&&!v('email')){msg.textContent='Indiquez un téléphone ou un e-mail pour être recontactée.';return;}
+  if(v('email')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){msg.textContent="L'adresse e-mail semble incomplète.";return;}
+  if(!f.elements['rgpd'].checked){msg.textContent="Cochez la case d'accord pour envoyer votre diagnostic.";return;}
+  if(f.elements['botcheck'].checked)return;
+  const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Envoi en cours…';msg.textContent='';
+  const body={
+    access_key:SEND.key,
+    subject:`🌸 Nouveau diagnostic parfum : ${v('prenom')}`,
+    from_name:BRAND.appName,
+    "Prénom":v('prenom'),"Téléphone":v('tel')||'—',email:v('email')||undefined,
+    "Message de la cliente":v('message')||'—',
+    "Réponses au diagnostic":answersText(),
+    "Parfums proposés":routineText(),
+    "Consentement":`Oui, le ${new Date().toLocaleString('fr-FR')} : « ${document.getElementById('rgpd-txt').innerText.trim()} »`,
+    botcheck:false
+  };
+  try{
+    const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
+    const j=await res.json().catch(()=>({}));
+    if(res.ok&&j.success!==false){f.classList.add('hidden');document.getElementById('send-ok').classList.remove('hidden');}
+    else throw new Error(j.message||res.status);
+  }catch(e){msg.textContent="L'envoi n'a pas fonctionné (connexion ?). Réessayez, ou utilisez « Créer ma fiche routine » ci-dessous.";}
+  finally{btn.disabled=false;btn.textContent='📩 Envoyer mon diagnostic';}
+}
+
+/* ============ PARFUMS ============ */
+const eur=v=>v.toFixed(2).replace('.',',')+' €';
+const GROUPS=[
+ ["Fleurs",[["Rose","🌹",["rose"]],["Jasmin","🤍",["jasmin"]],["Fleur d'oranger","🌼",["fleur d'oranger","néroli"]],["Fleurs blanches","💮",["tubéreuse","gardénia","tiaré","ylang-ylang","narcisse"]],["Iris & violette","🪻",["iris","violette","héliotrope","lilas"]],["Pivoine & fleurs légères","🌸",["pivoine","muguet","freesia","lys","lotus","magnolia","mimosa","orchidée","osmanthus","aubépine","amaryllis"]],["Lavande","💜",["lavande"]]]],
+ ["Fruits",[["Agrumes","🍋",["citron","bergamote","mandarine","pamplemousse","orange"]],["Fruits rouges","🍓",["fraise","framboise","cassis","cerise","groseille","mûre","fruits rouges"]],["Pêche & abricot","🍑",["pêche","abricot","prune"]],["Poire & pomme","🍐",["poire","pomme"]],["Fruits exotiques","🍍",["ananas","fruit de la passion","litchi","melon","papaye","passiflore","figue"]]]],
+ ["Gourmand",[["Vanille","🍦",["vanille"]],["Caramel & miel","🍯",["caramel","praliné","miel","lait","panna cotta","sucre"]],["Chocolat & café","☕",["chocolat","cacao","café"]],["Tonka & amande","🌰",["tonka","amande","pistache"]],["Noix de coco","🥥",["noix de coco"]]]],
+ ["Boisé",[["Santal","🪵",["santal"]],["Cèdre & bois","🌲",["cèdre","bois","sapin","bouleau","gaïac"]],["Vétiver & mousse","🌾",["vétiver","mousse"]],["Patchouli","🍂",["patchouli"]],["Oud","🟤",["oud"]]]],
+ ["Frais",[["Notes marines","🌊",["notes marines","sel","algues"]],["Menthe & herbes","🌿",["menthe","basilic","romarin","sauge","thé","galbanum","laurier","géranium","bambou","genévrier"]]]],
+ ["Épicé & intense",[["Épices","🌶️",["poivre","cannelle","cardamome","gingembre","safran","épices","piment","girofle","muscade","cumin","coriandre"]],["Cuir & tabac","👜",["cuir","tabac","rhum","chanvre"]],["Encens & résines","🕯️",["encens","myrrhe","benjoin","résine","labdanum"]]]],
+ ["Doux & enveloppant",[["Musc","☁️",["musc"]],["Ambre","✨",["ambre","ambroxan"]]]]
+];
+const GMAP={};GROUPS.forEach(([cat,list])=>list.forEach(([k,ic,terms])=>GMAP[k]={ic,terms,cat}));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’]/g,"'").trim();
+const noteHas=(note,t)=>{const n=norm(note);t=norm(t);
+  if(t==="rose")return n==="rose"||n.startsWith("rose ");
+  if(t==="bois")return n==="bois"||n.startsWith("bois de cachemire")||n==="bouleau";
+  if(t==="orange")return n.startsWith("orange");
+  if(t==="ambre")return n.startsWith("ambre");
+  return n.includes(t);};
+const pHas=(p,k)=>p.notes.some(n=>GMAP[k].terms.some(t=>noteHas(n,t)));
+const noteHit=(n,keys)=>keys.some(k=>GMAP[k].terms.some(t=>noteHas(n,t)));
+const pname=p=>p.name||('Parfum N° '+p.num);
+const INT={L:"Léger",E:"Équilibré",F:"Intense"},SAI={E:"Été",T:"Toute l'année",H:"Hiver"},GN={F:"Femme",H:"Homme",M:"Mixte"};
+
+const Q=[
+ {id:"who",title:"Pour qui est ce parfum ?",o:[["F","Pour une femme","Parfums femme et mixtes"],["H","Pour un homme","Parfums homme et mixtes"],["M","Plutôt mixte","Uniquement les parfums mixtes"],["all","Peu importe","Tous les parfums"]]},
+ {id:"like",type:"notes",title:"Quelles notes aimez-vous ?",help:"Choisissez au moins 3 notes : plus vous en choisissez, plus le résultat est précis."},
+ {id:"avoid",type:"notes",optional:true,title:"Des notes que vous n'aimez pas ?",help:"Facultatif : les parfums qui en contiennent seront écartés."},
+ {id:"int",title:"Quel sillage aimez-vous ?",o:[["L","Léger et frais","Discret, idéal au quotidien"],["E","Équilibré","Présent sans être envahissant"],["F","Intense","Un sillage qui se remarque"],["any","Peu importe",""]]},
+ {id:"sai",title:"Pour quelle saison ?",o:[["E","Plutôt l'été","Frais et lumineux"],["T","Toute l'année",""],["H","Plutôt l'hiver","Chaud et enveloppant"],["any","Peu importe",""]]}
+];
+let A={like:[],avoid:[]},qi=0,FAV=new Set();
+function show(id){document.querySelectorAll('#v-home,#v-quiz,#v-res,#v-setup').forEach(e=>e.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+function startQuiz(){qi=0;renderQ();show('v-quiz')}
+function restart(){A={like:[],avoid:[]};qi=0;FAV=new Set();show('v-home')}
+let FILTER='';
+function renderQ(){
+  const q=Q[qi];
+  document.getElementById('bar').style.width=(qi/Q.length*100)+'%';
+  document.getElementById('qnum').textContent=`Question ${qi+1} sur ${Q.length}`;
+  document.getElementById('qtitle').textContent=q.title;
+  document.getElementById('qhelp').textContent=q.help||'';
+  const box=document.getElementById('qopts');box.innerHTML='';
+  if(q.type==='notes'){
+    box.className='notesq';
+    const other=q.id==='like'?A.avoid:A.like;
+    const sel=A[q.id];
+    let h=`<input class="nsearch" id="nsearch" type="search" placeholder="Rechercher une note : vanille, rose, café…" value="${FILTER.replace(/"/g,'&quot;')}" autocomplete="off">`;
+    GROUPS.forEach(([cat,list])=>{
+      const items=list.filter(([k,ic,terms])=>!FILTER||norm(k).includes(norm(FILTER))||terms.some(t=>norm(t).includes(norm(FILTER))));
+      if(!items.length)return;
+      h+=`<div class="ncat">${cat}</div><div class="ngrid">`+items.map(([k,ic])=>{
+        const dis=other.includes(k);
+        return `<button type="button" class="nchip${sel.includes(k)?' on':''}${q.id==='avoid'?' av':''}" data-k="${k}"${dis?' disabled title="Déjà choisie dans l\'autre liste"':''}><span class="ic">${ic}</span>${k}</button>`;}).join('')+`</div>`;
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('.nchip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const arr=A[q.id];const i=arr.indexOf(k);i>=0?arr.splice(i,1):arr.push(k);renderQ();});
+    const si=document.getElementById('nsearch');si.oninput=()=>{FILTER=si.value;const pos=si.selectionStart;renderQ();const n=document.getElementById('nsearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+    const n=sel.length;
+    document.getElementById('qtip').innerHTML=q.id==='like'?`<div class="tip">${n?`<b>${n} note${n>1?'s':''} choisie${n>1?'s':''}</b> : ${sel.join(', ')}`:'Touchez les notes qui vous font envie.'}${n&&n<3?' · encore '+(3-n)+' pour un résultat plus précis':''}</div>`:(n?`<div class="tip">À éviter : <b>${sel.join(', ')}</b></div>`:'');
+    const nb=document.getElementById('qnext');nb.disabled=q.id==='like'&&n<1;nb.textContent=q.optional&&!n?'Aucune, continuer →':'Suivant →';
+    return;
+  }
+  box.className='opts';
+  q.o.forEach(([v,l,s])=>{
+    const b=document.createElement('button');b.className='opt'+(A[q.id]===v?' on':'');b.type='button';
+    b.innerHTML=`<span>${l}${s?`<small>${s}</small>`:''}</span>`;
+    b.onclick=()=>{A[q.id]=v;renderQ();setTimeout(nextQ,220);};box.appendChild(b);
+  });
+  document.getElementById('qtip').innerHTML='';
+  const nb=document.getElementById('qnext');nb.disabled=!A[q.id];nb.textContent=qi===Q.length-1?'Voir mes parfums ✨':'Suivant →';
+}
+function nextQ(){const q=Q[qi];if(q.type!=='notes'&&!A[q.id])return;if(q.id==='like'&&!A.like.length)return;FILTER='';
+  if(qi<Q.length-1){qi++;renderQ();}else{buildResults();show('v-res');}}
+function prevQ(){FILTER='';if(qi>0){qi--;renderQ();}else show('v-home');}
+
+function score(p){
+  const L=A.like,m=L.filter(k=>pHas(p,k));
+  const im=A.int&&A.int!=='any'?(p.it===A.int?1:(A.int==='E'||p.it==='E')?.5:0):null;
+  const sm=A.sai&&A.sai!=='any'?(p.sa===A.sai?1:(A.sai==='T'||p.sa==='T')?.5:0):null;
+  let num=m.length*10,den=L.length*10;
+  if(im!==null){num+=im*4;den+=4;}if(sm!==null){num+=sm*3;den+=3;}
+  const extra=p.notes.filter(n=>noteHit(n,L)).length;
+  return {m,pct:Math.round(100*num/den),s:num/den+extra*0.001};
+}
+function buildResults(){
+  const who=A.who,avoid=A.avoid;
+  const pool=P.filter(p=>(who==='all'||p.g===who||(who!=='M'&&p.g==='M'))&&!avoid.some(k=>pHas(p,k)));
+  const scored=pool.map(p=>({p,...score(p)})).filter(x=>x.m.length).sort((a,b)=>b.s-a.s);
+  const top=scored.slice(0,6);
+  window._res=top;
+  const pills=[{F:'Pour elle',H:'Pour lui',M:'Mixte',all:'Tous les parfums'}[who],...A.like.map(k=>GMAP[k].ic+' '+k)];
+  if(A.int&&A.int!=='any')pills.push('Sillage '+INT[A.int].toLowerCase());if(A.sai&&A.sai!=='any')pills.push(SAI[A.sai]);
+  document.getElementById('profile').innerHTML=pills.map(x=>`<span class="pill">${x}</span>`).join('');
+  if(!top.length){document.getElementById('routine').innerHTML=`<p class="qhelp" style="text-align:center">Aucun parfum ne correspond à ces critères. Essayez d'enlever une note à éviter ou d'élargir le choix « Pour qui ».</p>`;document.getElementById('gestes').innerHTML='';return;}
+  document.getElementById('routine').innerHTML=`<p class="qhelp" style="margin-top:0">Touchez <b>❤️</b> sur ceux que vous avez envie d'essayer.</p>`+top.map((x,i)=>{const p=x.p;
+    return `<div class="pcard"><div class="phead"><div class="bottle" style="--fc:${p.famc}">${bottleSVG(p.famc)}</div><div style="flex:1">
+      <div class="rank">${i===0?'🏆 Le plus proche de vos goûts':'Correspondance'} · <b>${x.pct} %</b></div>
+      <div class="name">${pname(p)} <span class="gtag ${p.g}">${GN[p.g]}</span></div>
+      <div class="ref">Réf. ${p.ref}${p.lux?' · Luxury':''}</div>
+      <div class="fam" style="color:${p.famc}">${p.fam} · ${p.st}</div></div>
+      <button class="fav${FAV.has(p.ref)?' on':''}" data-r="${p.ref}" aria-label="Coup de cœur">${FAV.has(p.ref)?'❤️':'🤍'}</button></div>
+      <div class="pnotes">${p.notes.map(n=>`<span class="n${noteHit(n,A.like)?' hit':''}">${n}</span>`).join('')}</div>
+      <div class="pmeta"><span>Sillage ${INT[p.it].toLowerCase()}</span><span>${SAI[p.sa]}</span>${p.flag?'<span title="Notes à confirmer">◇ notes indicatives</span>':''}</div>
+      <div class="pprice"><span>Flacon ${p.fmt} <b>${eur(p.price)}</b></span><span>Recharge 15 ml <b>${eur(p.refill)}</b></span></div>
+      ${p.gel||p.creme?`<div class="assort">Existe aussi en ${[p.gel?'gel douche':'',p.creme?'crème corps':''].filter(Boolean).join(' et ')} assorti${p.gel&&p.creme?'s':''}</div>`:''}
+    </div>`;}).join('');
+  document.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{const r=b.dataset.r;FAV.has(r)?FAV.delete(r):FAV.add(r);b.classList.toggle('on');b.textContent=FAV.has(r)?'❤️':'🤍';});
+  document.getElementById('gestes').innerHTML=`<h3>Bien choisir et bien porter son parfum</h3><ol>
+   <li>Testez-le sur la peau, au creux du poignet : un parfum évolue pendant plusieurs heures.</li>
+   <li>Attendez 15 à 30 minutes avant de juger : les notes de fond se révèlent après les notes de tête.</li>
+   <li>Vaporisez sur les points de pulsation (cou, poignets, derrière les oreilles), sans frotter.</li>
+   <li>Pour un sillage plus durable, appliquez-le sur une peau hydratée, par exemple après la crème ou le gel douche assorti.</li></ol>
+   <p style="font-size:12.5px;margin:10px 0 0">Notes indicatives : chaque peau révèle un parfum à sa façon. Demandez conseil à ${SEND.name||'votre conseillère'} pour l'essayer.</p>`;
+}
+function bottleSVG(c){return `<svg viewBox="0 0 40 56" width="40" height="56"><rect x="15" y="2" width="10" height="8" rx="2" fill="${c}" opacity=".55"/><rect x="13" y="9" width="14" height="5" rx="1.5" fill="${c}" opacity=".8"/><rect x="5" y="14" width="30" height="40" rx="8" fill="${c}" opacity=".22" stroke="${c}" stroke-width="2"/><rect x="11" y="27" width="18" height="12" rx="2" fill="#fff" opacity=".85"/></svg>`;}
+function picked(){const r=window._res||[];const f=r.filter(x=>FAV.has(x.p.ref));return f.length?f:r;}
+function answersText(){return [`• Pour qui ? ${({F:'Femme',H:'Homme',M:'Mixte',all:'Peu importe'})[A.who]}`,`• Notes aimées : ${A.like.join(', ')||'—'}`,`• Notes à éviter : ${A.avoid.join(', ')||'aucune'}`,`• Sillage : ${A.int==='any'?'peu importe':INT[A.int]}`,`• Saison : ${A.sai==='any'?'peu importe':SAI[A.sai]}`].join("\n");}
+function routineText(){const r=picked();const fav=r.some(x=>FAV.has(x.p.ref));
+  return (fav?"Mes coups de cœur ❤️":"Mes parfums conseillés")+"\n"+r.map(x=>`- ${x.p.ref} ${pname(x.p)} (${x.p.fam.toLowerCase()}, ${x.pct} %) : flacon ${x.p.fmt} ${eur(x.p.price)}, recharge 15 ml ${eur(x.p.refill)}`).join("\n");}
+function routineTotal(){return 0}
+
+/* fiche image */
+async function buildCard(){
+  try{await document.fonts.ready}catch(e){}
+  const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+  const BORD=V('--bord'),OR=V('--or'),MU=V('--muted'),LINE=V('--line'),INK=V('--ink');
+  const r=picked();const W=1080,PAD=60,ROW=200;
+  const H=400+r.length*ROW+200;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,BORD);g.addColorStop(1,OR);c.fillStyle=g;c.fillRect(0,0,W,250);
+  c.fillStyle='#fff';c.textAlign='center';c.font=BRAND.cardTitleFont;c.fillText(BRAND.cardTitle,W/2,BRAND.cardTitleY);
+  c.font='500 26px Poppins, sans-serif';c.fillText(BRAND.cardSub,W/2,165);
+  c.font='600 34px Poppins, sans-serif';c.fillText(r.some(x=>FAV.has(x.p.ref))?'Mes parfums coups de cœur':'Mes parfums Olfazeta',W/2,220);
+  c.fillStyle=MU;c.font='400 25px Poppins, sans-serif';c.fillText(fit(c,'J\'aime : '+A.like.join(', '),W-2*PAD),W/2,300);
+  let y=350;c.textAlign='left';
+  r.forEach(x=>{const p=x.p;
+    c.fillStyle=p.famc;c.globalAlpha=.18;rr(c,PAD,y,120,150,22);c.fill();c.globalAlpha=1;c.strokeStyle=p.famc;c.lineWidth=3;rr(c,PAD,y,120,150,22);c.stroke();
+    c.fillStyle=p.famc;c.font='600 30px Poppins, sans-serif';c.textAlign='center';c.fillText(p.num,PAD+60,y+88);c.textAlign='left';
+    const tx=PAD+150;
+    c.fillStyle=INK;c.font='600 34px Poppins, sans-serif';c.fillText(fit(c,pname(p),W-tx-PAD-180),tx,y+40);
+    c.fillStyle=OR;c.font='500 24px Poppins, sans-serif';c.fillText(`Réf. ${p.ref} · ${GN[p.g]} · ${x.pct} %`,tx,y+76);
+    c.fillStyle=p.famc;c.font='500 24px Poppins, sans-serif';c.fillText(fit(c,p.fam+' · '+p.st,W-tx-PAD),tx,y+110);
+    c.fillStyle=MU;c.font='400 22px Poppins, sans-serif';c.fillText(fit(c,p.notes.join(', '),W-tx-PAD),tx,y+142);
+    c.textAlign='right';c.fillStyle=BORD;c.font='600 32px Poppins, sans-serif';c.fillText(eur(p.price),W-PAD,y+40);
+    c.font='400 22px Poppins, sans-serif';c.fillStyle=MU;c.fillText(p.fmt+(FAV.has(p.ref)?'  ❤️':''),W-PAD,y+74);c.textAlign='left';
+    c.strokeStyle=LINE;c.lineWidth=2;c.beginPath();c.moveTo(PAD,y+ROW-25);c.lineTo(W-PAD,y+ROW-25);c.stroke();
+    y+=ROW;});
+  y+=30;c.textAlign='center';c.fillStyle=MU;c.font='400 22px Poppins, sans-serif';
+  c.fillText('Recharges 15 ml disponibles. Prix publics TTC indicatifs, hors livraison.',W/2,y);
+  c.fillStyle=BORD;c.font='500 24px Poppins, sans-serif';c.fillText(fit(c,BRAND.cardFooter(),W-2*PAD),W/2,y+44);
+  return cv;
+}
+
+
+setupSend();
+
+</script>
+</body>
+</html>
